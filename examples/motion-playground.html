@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три приёма веб-анимации | Premium Web Studio</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { background: #e8eee8; color: #172a26; font: 16px/1.5 system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; }
+  main { width: min(940px, calc(100% - 40px)); margin: 55px auto 80px; }
+  h1, h2, p { margin: 0; }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.05; letter-spacing: -.045em; }
+  h1 { font-size: clamp(42px, 8vw, 86px); max-width: 13ch; }
+  h2 { font-size: clamp(30px, 4vw, 48px); }
+  p { max-width: 62ch; }
+  header > p, section > p { margin-top: 12px; }
+  section { border-top: 1px solid #aeb9a8; margin-top: 36px; padding-top: 24px; }
+  .scene { position: relative; overflow: hidden; min-height: 160px; margin-top: 16px; }
+  .forest { height: clamp(180px, 31vw, 263px); background: #233d36; color: #efe7c3; }
+  .print { position: absolute; width: clamp(19px, 4vw, 37px); aspect-ratio: 1; background: currentColor; border-radius: 65% 65% 52% 52%; transform: rotate(var(--angle)); }
+  .print::before, .print::after { content: ''; position: absolute; border-radius: 50%; width: 31%; height: 43%; top: -32%; background: currentColor; }
+  .print::before { left: 9%; }
+  .print::after { right: 9%; }
+  .print:nth-child(1) { left: 11%; top: 72%; --angle: 43deg; }
+  .print:nth-child(2) { left: 25%; top: 48%; --angle: 33deg; }
+  .print:nth-child(3) { left: 40%; top: 65%; --angle: 76deg; }
+  .print:nth-child(4) { left: 55%; top: 37%; --angle: 47deg; }
+  .den { position: absolute; inset: 12% 13% 14% 64%; overflow: hidden; border-right: 5px solid #dcdaaa; }
+  .fox { position: absolute; top: 20%; right: 0; width: min(100%, 130px); aspect-ratio: 1; background: #d78153; clip-path: polygon(0 6%, 35% 20%, 63% 20%, 100% 6%, 94% 63%, 53% 96%, 7% 63%); }
+  .fox::before { content: ''; position: absolute; inset: 39% 0 2%; background: #fff0cb; clip-path: polygon(0 26%, 49% 55%, 100% 20%, 99% 45%, 52% 100%, 0 46%); }
+  .fox::after { content: ''; position: absolute; inset: 44% 30% 23%; background: #263c32; clip-path: polygon(0 0, 23% 0, 23% 25%, 0 25%, 0 0, 77% 0, 100% 0, 100% 25%, 77% 25%, 77% 0, 50% 70%, 67% 70%, 50% 100%, 33% 70%, 50% 70%); }
+  .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 18px; padding-top: 11px; }
+  input[type=range] { width: min(100%, 290px); min-height: 38px; accent-color: #9c4b35; }
+  :focus-visible { outline: 3px solid #a74b29; outline-offset: 4px; }
+  .map { background: #f3edcf; }
+  .map svg { display: block; width: 100%; height: clamp(160px, 26vw, 230px); }
+  .map path { fill: none; stroke-width: 4; stroke-linecap: round; }
+  .map .route-base { stroke: #b6a95f; stroke-dasharray: 1 11; }
+  .map .route-ink { stroke: #943d2b; }
+  .map circle { fill: #943d2b; }
+  details { margin-top: 16px; }
+  summary { cursor: pointer; font-weight: 720; padding-block: 10px; }
+  .window { position: relative; isolation: isolate; overflow: hidden; min-height: 160px; background: #b8c7ae; }
+  .window-fill { position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(128deg, #dfe6a3 0 14px, #c2d385 14px 28px); }
+  .window p { padding: clamp(20px, 4vw, 36px); font-weight: 600; }
+  @keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .window-fill { animation: reveal 430ms ease-out both; }
+  }
+  footer { margin-top: 30px; border-top: 1px solid #aeb9a8; padding-top: 18px; }
+  footer a { color: inherit; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Три приёма веб-анимации</h1>
+    <p>Передвигай ползунки, чтобы рассмотреть кадры в обе стороны.</p>
+  </header>
+  <section aria-labelledby="footprints-heading">
+    <h2 id="footprints-heading">Следы и персонаж за краем</h2>
+    <p>Следы ведут взгляд к краю, из-за которого выглядывает лиса.</p>
+    <div class="scene forest" aria-hidden="true">
+      <i class="print"></i><i class="print"></i><i class="print"></i><i class="print"></i>
+      <div class="den"><div class="fox"></div></div>
+    </div>
+    <div class="controls" hidden><label for="footprints-progress">Ход сцены со следами</label><input id="footprints-progress" type="range" min="0" max="100" value="0"></div>
+  </section>
+  <section aria-labelledby="route-heading">
+    <h2 id="route-heading">Прорисовка маршрута</h2>
+    <p>Линия растёт между двумя точками и показывает направление.</p>
+    <div class="scene map" aria-hidden="true">
+      <svg viewBox="0 0 640 200">
+        <path class="route-base" d="M66 142 C167 4 247 195 345 112 S515 28 569 66"/>
+        <path class="route-ink" pathLength="1" d="M66 142 C167 4 247 195 345 112 S515 28 569 66"/>
+        <circle cx="66" cy="142" r="7"/><circle cx="569" cy="66" r="7"/>
+      </svg>
+    </div>
+    <div class="controls" hidden><label for="route-progress">Ход прорисовки линии</label><input id="route-progress" type="range" min="0" max="100" value="0"></div>
+  </section>
+  <section aria-labelledby="reveal-heading">
+    <h2 id="reveal-heading">Раскрытие по нажатию</h2>
+    <p>Нажми на строку ниже или открой её клавишей Enter.</p>
+    <details>
+      <summary>Показать пояснение</summary>
+      <div class="window">
+        <div class="window-fill" aria-hidden="true"></div>
+        <p>Плашка раскрывается слева направо. Само пояснение доступно сразу после открытия.</p>
+      </div>
+    </details>
+  </section>
+  <footer>
+    <a href="https://web-valley.ru/articles/vidy-animacii#rec555688869">Демонстрация WebValley</a> ·
+    <a href="https://dribbble.com/shots/27651472-Unmapped-Travel-Storytelling-Landing-Page">Референс Unmapped</a>
+  </footer>
+</main>
+<script>
+  const prints = [...document.querySelectorAll('.print')];
+  const fox = document.querySelector('.fox');
+  const route = document.querySelector('.route-ink');
+  const footprintsProgress = document.querySelector('#footprints-progress');
+  const routeProgress = document.querySelector('#route-progress');
+  const clamp = value => Math.max(0, Math.min(1, value));
+
+  function renderFootprints() {
+    const progress = footprintsProgress.valueAsNumber / 100;
+    prints.forEach((print, index) => {
+      print.style.opacity = String(clamp((progress - index * .15) / .16));
+    });
+    const emergence = clamp((progress - .52) / .44);
+    fox.style.transform = `translateX(${100 - emergence * 64}%) rotate(${emergence * -13}deg)`;
+  }
+
+  function renderRoute() {
+    route.style.strokeDasharray = '1';
+    route.style.strokeDashoffset = String(1 - routeProgress.valueAsNumber / 100);
+  }
+
+  footprintsProgress.addEventListener('input', renderFootprints);
+  routeProgress.addEventListener('input', renderRoute);
+  document.querySelectorAll('.controls').forEach(element => { element.hidden = false; });
+  renderFootprints();
+  renderRoute();
+</script>
+</body>
+</html>
